@@ -22,6 +22,11 @@ class BaseConfig:
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,
         "pool_recycle": 280,
+        **(
+            {"pool_size": 2, "max_overflow": 3}
+            if os.environ.get("VERCEL")
+            else {}
+        ),
     }
 
     # Session and CSRF protection
@@ -34,9 +39,14 @@ class BaseConfig:
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = int(os.environ.get("WTF_CSRF_TIME_LIMIT", "3600"))
 
-    # File upload constraints (2 MB max)
+    # File upload constraints (2 MB max); use writable /tmp on Vercel serverless runtime
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024
-    UPLOAD_FOLDER = str(BASE_DIR / "app" / "static" / "images" / "uploads")
+    _default_upload_dir = (
+        "/tmp/advocate_uploads"
+        if os.environ.get("VERCEL")
+        else str(BASE_DIR / "app" / "static" / "images" / "uploads")
+    )
+    UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", _default_upload_dir)
     ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
     # Authentication rate limiting (in-memory / per-worker fallback)

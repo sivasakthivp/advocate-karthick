@@ -48,3 +48,6 @@ app/static/images/uploads/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Vercel CLI
+.vercel/

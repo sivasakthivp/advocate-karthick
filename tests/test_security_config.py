@@ -1,6 +1,10 @@
-"""Tests validating production configuration hardening."""
+"""Tests validating production configuration hardening and Vercel entrypoint."""
+
+import tomllib
+from pathlib import Path
 
 import pytest
+from flask import Flask
 
 from config import ProductionConfig
 
@@ -28,3 +32,14 @@ def test_production_cookie_and_debug_flags():
     assert ProductionConfig.TESTING is False
     assert ProductionConfig.SESSION_COOKIE_HTTPONLY is True
     assert ProductionConfig.SESSION_COOKIE_SAMESITE == "Lax"
+
+
+def test_vercel_pyproject_entrypoint_and_run_export():
+    """Verify pyproject.toml defines Vercel entrypoint run:app and run exports Flask app."""
+    pyproject_path = Path(__file__).resolve().parent.parent / "pyproject.toml"
+    data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
+    assert data["tool"]["vercel"]["entrypoint"] == "run:app"
+
+    import run
+
+    assert isinstance(run.app, Flask)

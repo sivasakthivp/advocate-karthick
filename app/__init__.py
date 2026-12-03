@@ -31,7 +31,11 @@ def create_app(config_name: str | None = None) -> Flask:
     if resolved_env == "production":
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    try:
+        os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    except OSError:
+        # Read-only serverless filesystems only allow writes under /tmp
+        pass
 
     db.init_app(app)
     migrate.init_app(app, db)
