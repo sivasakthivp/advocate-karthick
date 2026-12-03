@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" role="img" aria-labelledby="title desc">
+  <title id="title">Advocate Profile Placeholder</title>
+  <desc id="desc">Minimalist legal emblem placeholder for advocate portrait</desc>
+  <rect width="320" height="400" fill="#efeadc"/>
+  <rect x="16" y="16" width="288" height="368" fill="none" stroke="#412d15" stroke-opacity="0.28" stroke-width="2"/>
+  <circle cx="160" cy="148" r="46" fill="#412d15" fill-opacity="0.18" stroke="#412d15" stroke-width="2"/>
+  <path d="M84 316c0-46 34-78 76-78s76 32 76 78" fill="#412d15" fill-opacity="0.14" stroke="#412d15" stroke-width="2"/>
+  <text x="160" y="352" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#412d15">ADVOCATE CHAMBERS</text>
+</svg>

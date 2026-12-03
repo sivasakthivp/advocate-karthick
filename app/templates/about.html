@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}About | {{ site_content.site_title if site_content else 'Advocate Chambers' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>About the Advocate</h1>
+    <p>Verified educational qualifications, Bar enrolment particulars, and professional background.</p>
+  </div>
+</section>
+
+<section class="section-spacing">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-4">
+        <div class="surface-card text-center text-lg-start">
+          <div class="portrait-frame mb-3">
+            {% if advocate and advocate.profile_image %}
+              <img src="{{ url_for('static', filename=advocate.profile_image) }}" alt="Photograph of {{ advocate.full_name }}">
+            {% else %}
+              <img src="{{ url_for('static', filename='images/advocate-placeholder.svg') }}" alt="Advocate chamber placeholder emblem">
+            {% endif %}
+          </div>
+          {% if advocate %}
+            <h2 class="h4 mb-1">{{ advocate.full_name }}</h2>
+            <p class="small text-muted-legal mb-3">{{ advocate.bar_council }}</p>
+            <ul class="list-unstyled small mb-0 d-grid gap-2 text-start">
+              <li><strong>Enrolment No.:</strong> {{ advocate.enrolment_number }}</li>
+              <li><strong>Official Email:</strong> <a href="mailto:{{ advocate.email }}">{{ advocate.email }}</a></li>
+              {% if advocate.phone %}
+                <li><strong>Official Phone:</strong> {{ advocate.phone }}</li>
+              {% endif %}
+            </ul>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-8 d-grid gap-4">
+        <div class="surface-card">
+          <span class="eyebrow-label">Professional Background</span>
+          <h2 class="h4 mb-3">Profile Overview</h2>
+          {% if site_content and site_content.about_overview %}
+            <p class="mb-3">{{ site_content.about_overview }}</p>
+          {% endif %}
+          {% if advocate and advocate.biography %}
+            <div class="legal-prose">
+              <p class="mb-0">{{ advocate.biography }}</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="surface-card">
+          <span class="eyebrow-label">Academic &amp; Professional Credentials</span>
+          <h2 class="h4 mb-3">Qualifications</h2>
+          {% if advocate and advocate.qualifications %}
+            {% for qual in advocate.qualifications %}
+              <div class="qualification-item">
+                <h3 class="h6 mb-1">{{ qual.degree }}</h3>
+                <p class="mb-0 small text-muted-legal">
+                  {{ qual.institution }}{% if qual.completion_year %} &middot; {{ qual.completion_year }}{% endif %}
+                </p>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="mb-0 text-muted-legal">Qualifications will be updated once verified.</p>
+          {% endif %}
+        </div>
+
+        <div class="surface-card">
+          <span class="eyebrow-label">Scope of Work</span>
+          <h2 class="h4 mb-3">Areas of Legal Practice</h2>
+          {% if practice_areas %}
+            <div class="row g-2">
+              {% for area in practice_areas %}
+                <div class="col-sm-6">
+                  <div class="p-2 border rounded bg-light-subtle">
+                    <i class="bi bi-check2-square me-1" aria-hidden="true"></i>
+                    <span class="fw-medium">{{ area.title }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="mb-0 text-muted-legal">Practice areas are listed on the Practice Areas page.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

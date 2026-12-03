@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site_content.site_title if site_content else 'Advocate Chambers' }} | Home{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="eyebrow-label">Advocate Information Portal</span>
+        <h1 class="display-6 fw-semibold mb-3">
+          {{ advocate.full_name if advocate else (site_content.site_title if site_content else 'Advocate Chambers') }}
+        </h1>
+        {% if advocate %}
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="meta-badge">
+              <i class="bi bi-award" aria-hidden="true"></i>
+              Enrolment: {{ advocate.enrolment_number }}
+            </span>
+            <span class="meta-badge">
+              <i class="bi bi-bank" aria-hidden="true"></i>
+              {{ advocate.bar_council }}
+            </span>
+          </div>
+        {% endif %}
+        <p class="lead mb-4">
+          {{ site_content.home_intro if site_content else 'Factual professional information, practice areas, and chamber contact particulars.' }}
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('main.about') }}" class="btn btn-chambers">
+            <i class="bi bi-person-vcard me-1" aria-hidden="true"></i> Advocate Profile
+          </a>
+          <a href="{{ url_for('main.practice') }}" class="btn btn-outline-chambers">
+            <i class="bi bi-journal-text me-1" aria-hidden="true"></i> Practice Areas
+          </a>
+          <a href="{{ url_for('main.contact') }}" class="btn btn-outline-chambers">
+            <i class="bi bi-geo-alt me-1" aria-hidden="true"></i> Office Details
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="portrait-frame">
+          {% if advocate and advocate.profile_image %}
+            <img src="{{ url_for('static', filename=advocate.profile_image) }}" alt="Photograph of {{ advocate.full_name }}">
+          {% else %}
+            <img src="{{ url_for('static', filename='images/advocate-placeholder.svg') }}" alt="Advocate chamber placeholder emblem">
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-spacing">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+      <div>
+        <span class="eyebrow-label">Areas of Practice</span>
+        <h2 class="h3 mb-0">Legal Practice Overview</h2>
+      </div>
+      <a href="{{ url_for('main.practice') }}" class="small fw-semibold">
+        View all practice areas <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    {% if practice_areas %}
+      <div class="row g-3">
+        {% for area in practice_areas[:6] %}
+          <div class="col-md-6 col-lg-4">
+            <article class="surface-card">
+              <h3 class="h5 mb-2">{{ area.title }}</h3>
+              <p class="mb-0 text-muted-legal small">{{ area.description }}</p>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="surface-card-muted">
+        <p class="mb-0">Practice area categories are currently being configured.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="pb-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="surface-card">
+          <span class="eyebrow-label">Chamber Information</span>
+          <h2 class="h4 mb-3">{{ office.office_name if office else 'Law Chambers' }}</h2>
+          {% if site_content and site_content.chamber_image %}
+            <img src="{{ url_for('static', filename=site_content.chamber_image) }}" alt="{{ office.office_name if office else 'Advocate Chamber' }}" class="chamber-banner-img mb-3">
+          {% endif %}
+          {% if office %}
+            <dl class="row mb-0">
+              <dt class="col-sm-4">Office Address</dt>
+              <dd class="col-sm-8">{{ office.address }}</dd>
+              <dt class="col-sm-4">Official Phone</dt>
+              <dd class="col-sm-8">{{ office.phone }}</dd>
+              <dt class="col-sm-4">Official Email</dt>
+              <dd class="col-sm-8"><a href="mailto:{{ office.email }}">{{ office.email }}</a></dd>
+              {% if office.working_hours %}
+                <dt class="col-sm-4">Working Hours</dt>
+                <dd class="col-sm-8 mb-0">{{ office.working_hours }}</dd>
+              {% endif %}
+            </dl>
+          {% else %}
+            <p class="mb-0">Office details are not yet configured.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="surface-card-muted h-100 d-flex flex-column justify-content-between">
+          <div>
+            <span class="eyebrow-label">Professional Compliance</span>
+            <h2 class="h4 mb-3">Bar Council Notice</h2>
+            <p class="small mb-3">
+              Information published on this website is strictly factual and informational. Nothing on this portal constitutes legal advice, solicitation, or an advocate-client relationship.
+            </p>
+            <p class="small text-muted-legal mb-4">
+              Do not send confidential documents through unverified channels. Formal consultation is required for individual legal matters.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('main.disclaimer') }}" class="btn btn-sm btn-chambers">Read Full Disclaimer</a>
+            <a href="{{ url_for('main.privacy') }}" class="btn btn-sm btn-outline-chambers">Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

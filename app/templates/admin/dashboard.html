@@ -1,0 +1,445 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard | Chamber Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="mb-3">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show py-2 small" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+      <h1 class="h3 mb-1" style="font-family: Georgia, serif;">Content Management Dashboard</h1>
+      <p class="text-muted small mb-0">Manage verified advocate particulars, practice areas, office contact details, and compliance notices.</p>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <ul class="nav nav-pills admin-tabs flex-wrap gap-2 mb-4" id="adminDashboardTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link {% if active_tab == 'overview' %}active{% endif %}" id="tab-overview" data-bs-toggle="pill" data-bs-target="#pane-overview" type="button" role="tab">Overview</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link {% if active_tab == 'profile' %}active{% endif %}" id="tab-profile" data-bs-toggle="pill" data-bs-target="#pane-profile" type="button" role="tab">Advocate Profile</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link {% if active_tab == 'qualifications' %}active{% endif %}" id="tab-qualifications" data-bs-toggle="pill" data-bs-target="#pane-qualifications" type="button" role="tab">Qualifications</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link {% if active_tab == 'practice' %}active{% endif %}" id="tab-practice" data-bs-toggle="pill" data-bs-target="#pane-practice" type="button" role="tab">Practice Areas</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link {% if active_tab == 'office' %}active{% endif %}" id="tab-office" data-bs-toggle="pill" data-bs-target="#pane-office" type="button" role="tab">Office &amp; Contact</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link {% if active_tab == 'content' %}active{% endif %}" id="tab-content" data-bs-toggle="pill" data-bs-target="#pane-content" type="button" role="tab">Website Content &amp; Images</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link {% if active_tab == 'security' %}active{% endif %}" id="tab-security" data-bs-toggle="pill" data-bs-target="#pane-security" type="button" role="tab">Security</button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- OVERVIEW -->
+    <div class="tab-pane fade {% if active_tab == 'overview' %}show active{% endif %}" id="pane-overview" role="tabpanel">
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+          <div class="admin-stat-card">
+            <div class="small text-muted">Active Practice Areas</div>
+            <div class="admin-stat-value">{{ stats.active_practice_areas }} / {{ stats.total_practice_areas }}</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="admin-stat-card">
+            <div class="small text-muted">Qualifications</div>
+            <div class="admin-stat-value">{{ stats.qualifications_count }}</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="admin-stat-card">
+            <div class="small text-muted">Advocate Portrait</div>
+            <div class="admin-stat-value">{{ "Uploaded" if stats.has_profile_image else "Placeholder" }}</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="admin-stat-card">
+            <div class="small text-muted">Chamber Image</div>
+            <div class="admin-stat-value">{{ "Uploaded" if stats.has_chamber_image else "None" }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="admin-card p-4 h-100">
+            <h2 class="h5 mb-3">Current Public Summary</h2>
+            <p class="mb-1"><strong>Advocate:</strong> {{ advocate.full_name }}</p>
+            <p class="mb-1"><strong>Enrolment No.:</strong> {{ advocate.enrolment_number }}</p>
+            <p class="mb-1"><strong>Bar Council:</strong> {{ advocate.bar_council }}</p>
+            <p class="mb-1"><strong>Chamber:</strong> {{ office.office_name }}</p>
+            <p class="mb-0"><strong>Official Email:</strong> {{ office.email }}</p>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="admin-card p-4 h-100">
+            <h2 class="h5 mb-3">Bar Council Rule 36 Checklist</h2>
+            <ul class="small d-grid gap-2 mb-0 ps-3">
+              <li>Verify that only factual name, enrolment details, qualifications, and practice categories are published.</li>
+              <li>Ensure no promotional claims, guaranteed outcomes, or client testimonials are added.</li>
+              <li>Confirm the Disclaimer and Privacy Policy pages are reviewed and approved before production launch.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADVOCATE PROFILE -->
+    <div class="tab-pane fade {% if active_tab == 'profile' %}show active{% endif %}" id="pane-profile" role="tabpanel">
+      <div class="admin-card p-4">
+        <h2 class="h5 mb-3">Advocate Profile &amp; Photograph</h2>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+          {% if advocate.profile_image %}
+            <img src="{{ url_for('static', filename=advocate.profile_image) }}" alt="Current advocate photograph" class="thumb-preview">
+            <form method="post" action="{{ url_for('admin.remove_profile_image') }}" data-confirm="Remove the current advocate photograph?">
+              {{ action_form.hidden_tag() }}
+              <button type="submit" class="btn btn-sm btn-outline-danger">Remove Photograph</button>
+            </form>
+          {% else %}
+            <img src="{{ url_for('static', filename='images/advocate-placeholder.svg') }}" alt="Placeholder emblem" class="thumb-preview">
+            <span class="small text-muted">No portrait uploaded yet.</span>
+          {% endif %}
+        </div>
+
+        <form method="post" action="{{ url_for('admin.update_profile') }}" enctype="multipart/form-data" class="js-submit-guard">
+          {{ profile_form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ profile_form.full_name.label(class="form-label fw-medium") }}
+              {{ profile_form.full_name(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.email.label(class="form-label fw-medium") }}
+              {{ profile_form.email(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+              {{ profile_form.phone.label(class="form-label fw-medium") }}
+              {{ profile_form.phone(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+              {{ profile_form.enrolment_number.label(class="form-label fw-medium") }}
+              {{ profile_form.enrolment_number(class="form-control") }}
+            </div>
+            <div class="col-md-4">
+              {{ profile_form.bar_council.label(class="form-label fw-medium") }}
+              {{ profile_form.bar_council(class="form-control") }}
+            </div>
+            <div class="col-12">
+              {{ profile_form.biography.label(class="form-label fw-medium") }}
+              {{ profile_form.biography(class="form-control", rows="5") }}
+            </div>
+            <div class="col-md-6">
+              {{ profile_form.profile_image.label(class="form-label fw-medium") }}
+              {{ profile_form.profile_image(class="form-control", accept=".jpg,.jpeg,.png,.webp") }}
+            </div>
+          </div>
+          <div class="mt-4">
+            {{ profile_form.submit(class="btn btn-admin") }}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- QUALIFICATIONS -->
+    <div class="tab-pane fade {% if active_tab == 'qualifications' %}show active{% endif %}" id="pane-qualifications" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="admin-card p-4">
+            <h2 class="h5 mb-3">Add Qualification</h2>
+            <form method="post" action="{{ url_for('admin.add_qualification') }}" class="js-submit-guard">
+              {{ qualification_form.hidden_tag() }}
+              <div class="mb-3">
+                {{ qualification_form.degree.label(class="form-label fw-medium") }}
+                {{ qualification_form.degree(class="form-control", placeholder="e.g., LL.B.") }}
+              </div>
+              <div class="mb-3">
+                {{ qualification_form.institution.label(class="form-label fw-medium") }}
+                {{ qualification_form.institution(class="form-control", placeholder="e.g., University of Mumbai") }}
+              </div>
+              <div class="mb-3">
+                {{ qualification_form.completion_year.label(class="form-label fw-medium") }}
+                {{ qualification_form.completion_year(class="form-control", placeholder="e.g., 2014") }}
+              </div>
+              {{ qualification_form.submit(class="btn btn-admin") }}
+            </form>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="admin-card p-4">
+            <h2 class="h5 mb-3">Recorded Qualifications</h2>
+            {% if advocate.qualifications %}
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Degree</th>
+                      <th>Institution</th>
+                      <th>Year</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for q in advocate.qualifications %}
+                      <tr>
+                        <td class="fw-medium">{{ q.degree }}</td>
+                        <td>{{ q.institution }}</td>
+                        <td>{{ q.completion_year or '-' }}</td>
+                        <td class="text-end">
+                          <form method="post" action="{{ url_for('admin.delete_qualification', qualification_id=q.id) }}" class="d-inline" data-confirm="Delete this qualification?">
+                            {{ action_form.hidden_tag() }}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                          </form>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p class="text-muted small mb-0">No qualifications recorded yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRACTICE AREAS -->
+    <div class="tab-pane fade {% if active_tab == 'practice' %}show active{% endif %}" id="pane-practice" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="admin-card p-4">
+            <h2 class="h5 mb-3">Add Practice Area</h2>
+            <form method="post" action="{{ url_for('admin.add_practice_area') }}" class="js-submit-guard">
+              {{ practice_form.hidden_tag() }}
+              <div class="mb-3">
+                {{ practice_form.title.label(class="form-label fw-medium") }}
+                {{ practice_form.title(class="form-control", placeholder="e.g., Civil Law") }}
+              </div>
+              <div class="mb-3">
+                {{ practice_form.description.label(class="form-label fw-medium") }}
+                {{ practice_form.description(class="form-control", rows="4") }}
+              </div>
+              <div class="mb-3">
+                {{ practice_form.display_order.label(class="form-label fw-medium") }}
+                {{ practice_form.display_order(class="form-control") }}
+              </div>
+              <div class="form-check mb-3">
+                {{ practice_form.is_active(class="form-check-input") }}
+                {{ practice_form.is_active.label(class="form-check-label") }}
+              </div>
+              {{ practice_form.submit(class="btn btn-admin") }}
+            </form>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="admin-card p-4">
+            <h2 class="h5 mb-3">Configured Practice Areas</h2>
+            {% if practice_areas %}
+              <div class="d-grid gap-3">
+                {% for area in practice_areas %}
+                  <div class="border rounded p-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                      <div>
+                        <span class="fw-semibold">{{ area.title }}</span>
+                        <span class="badge {{ 'text-bg-success' if area.is_active else 'text-bg-secondary' }} ms-2">
+                          {{ 'Active' if area.is_active else 'Hidden' }}
+                        </span>
+                        <span class="small text-muted ms-2">Order: {{ area.display_order }}</span>
+                        <p class="small text-muted mb-0 mt-1">{{ area.description }}</p>
+                      </div>
+                      <div class="d-flex flex-wrap gap-1">
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#editArea{{ area.id }}">
+                          Edit
+                        </button>
+                        <form method="post" action="{{ url_for('admin.toggle_practice_area', area_id=area.id) }}" class="d-inline">
+                          {{ action_form.hidden_tag() }}
+                          <button type="submit" class="btn btn-sm btn-outline-primary">
+                            {{ 'Hide' if area.is_active else 'Enable' }}
+                          </button>
+                        </form>
+                        <form method="post" action="{{ url_for('admin.delete_practice_area', area_id=area.id) }}" class="d-inline" data-confirm="Delete practice area '{{ area.title }}'?">
+                          {{ action_form.hidden_tag() }}
+                          <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                      </div>
+                    </div>
+
+                    <div class="collapse mt-3" id="editArea{{ area.id }}">
+                      <form method="post" action="{{ url_for('admin.update_practice_area', area_id=area.id) }}" class="border-top pt-3">
+                        {{ practice_form.hidden_tag() }}
+                        <div class="row g-2">
+                          <div class="col-md-8">
+                            <label class="form-label small fw-medium" for="title-{{ area.id }}">Title</label>
+                            <input id="title-{{ area.id }}" name="title" type="text" class="form-control form-control-sm" value="{{ area.title }}" required>
+                          </div>
+                          <div class="col-md-4">
+                            <label class="form-label small fw-medium" for="order-{{ area.id }}">Order</label>
+                            <input id="order-{{ area.id }}" name="display_order" type="number" class="form-control form-control-sm" value="{{ area.display_order }}" min="0" max="999">
+                          </div>
+                          <div class="col-12">
+                            <label class="form-label small fw-medium" for="desc-{{ area.id }}">Description</label>
+                            <textarea id="desc-{{ area.id }}" name="description" rows="3" class="form-control form-control-sm" required>{{ area.description }}</textarea>
+                          </div>
+                          <div class="col-12 d-flex justify-content-between align-items-center mt-2">
+                            <div class="form-check">
+                              <input id="active-{{ area.id }}" name="is_active" type="checkbox" class="form-check-input" {% if area.is_active %}checked{% endif %}>
+                              <label class="form-check-label small" for="active-{{ area.id }}">Display on Public Website</label>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-admin">Save Changes</button>
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-muted small mb-0">No practice areas configured yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OFFICE & CONTACT -->
+    <div class="tab-pane fade {% if active_tab == 'office' %}show active{% endif %}" id="pane-office" role="tabpanel">
+      <div class="admin-card p-4">
+        <h2 class="h5 mb-3">Office &amp; Contact Information</h2>
+        <form method="post" action="{{ url_for('admin.update_office') }}" class="js-submit-guard">
+          {{ office_form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ office_form.office_name.label(class="form-label fw-medium") }}
+              {{ office_form.office_name(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ office_form.email.label(class="form-label fw-medium") }}
+              {{ office_form.email(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ office_form.phone.label(class="form-label fw-medium") }}
+              {{ office_form.phone(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ office_form.working_hours.label(class="form-label fw-medium") }}
+              {{ office_form.working_hours(class="form-control") }}
+            </div>
+            <div class="col-12">
+              {{ office_form.address.label(class="form-label fw-medium") }}
+              {{ office_form.address(class="form-control", rows="3") }}
+            </div>
+            <div class="col-12">
+              {{ office_form.map_url.label(class="form-label fw-medium") }}
+              {{ office_form.map_url(class="form-control", placeholder="https://maps.google.com/?q=...") }}
+            </div>
+          </div>
+          <div class="mt-4">
+            {{ office_form.submit(class="btn btn-admin") }}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- WEBSITE CONTENT & IMAGES -->
+    <div class="tab-pane fade {% if active_tab == 'content' %}show active{% endif %}" id="pane-content" role="tabpanel">
+      <div class="admin-card p-4">
+        <h2 class="h5 mb-3">Website Content, Legal Notices &amp; Chamber Image</h2>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+          {% if site_content.chamber_image %}
+            <img src="{{ url_for('static', filename=site_content.chamber_image) }}" alt="Current chamber image" class="chamber-thumb-preview">
+            <form method="post" action="{{ url_for('admin.remove_chamber_image') }}" data-confirm="Remove the current chamber image?">
+              {{ action_form.hidden_tag() }}
+              <button type="submit" class="btn btn-sm btn-outline-danger">Remove Chamber Image</button>
+            </form>
+          {% else %}
+            <span class="small text-muted">No chamber image uploaded.</span>
+          {% endif %}
+        </div>
+
+        <form method="post" action="{{ url_for('admin.update_site_content') }}" enctype="multipart/form-data" class="js-submit-guard">
+          {{ content_form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ content_form.site_title.label(class="form-label fw-medium") }}
+              {{ content_form.site_title(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ content_form.tagline.label(class="form-label fw-medium") }}
+              {{ content_form.tagline(class="form-control") }}
+            </div>
+            <div class="col-12">
+              {{ content_form.home_intro.label(class="form-label fw-medium") }}
+              {{ content_form.home_intro(class="form-control", rows="3") }}
+            </div>
+            <div class="col-12">
+              {{ content_form.about_overview.label(class="form-label fw-medium") }}
+              {{ content_form.about_overview(class="form-control", rows="3") }}
+            </div>
+            <div class="col-12">
+              {{ content_form.disclaimer_text.label(class="form-label fw-medium") }}
+              {{ content_form.disclaimer_text(class="form-control", rows="6") }}
+            </div>
+            <div class="col-12">
+              {{ content_form.privacy_policy_text.label(class="form-label fw-medium") }}
+              {{ content_form.privacy_policy_text(class="form-control", rows="6") }}
+            </div>
+            <div class="col-md-6">
+              {{ content_form.chamber_image.label(class="form-label fw-medium") }}
+              {{ content_form.chamber_image(class="form-control", accept=".jpg,.jpeg,.png,.webp") }}
+            </div>
+          </div>
+          <div class="mt-4">
+            {{ content_form.submit(class="btn btn-admin") }}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- SECURITY -->
+    <div class="tab-pane fade {% if active_tab == 'security' %}show active{% endif %}" id="pane-security" role="tabpanel">
+      <div class="admin-card p-4" style="max-width: 540px;">
+        <h2 class="h5 mb-3">Change Administrator Password</h2>
+        <form method="post" action="{{ url_for('admin.change_password') }}" class="js-submit-guard">
+          {{ password_form.hidden_tag() }}
+          <div class="mb-3">
+            {{ password_form.current_password.label(class="form-label fw-medium") }}
+            {{ password_form.current_password(class="form-control", autocomplete="current-password") }}
+          </div>
+          <div class="mb-3">
+            {{ password_form.new_password.label(class="form-label fw-medium") }}
+            {{ password_form.new_password(class="form-control", autocomplete="new-password") }}
+          </div>
+          <div class="mb-3">
+            {{ password_form.confirm_password.label(class="form-label fw-medium") }}
+            {{ password_form.confirm_password(class="form-control", autocomplete="new-password") }}
+          </div>
+          {{ password_form.submit(class="btn btn-admin") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

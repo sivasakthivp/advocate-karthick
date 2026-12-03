@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Administrator Sign In | Advocate Chambers{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-card shadow-sm">
+    <div class="mb-4">
+      <h1 class="h4 mb-1" style="font-family: Georgia, serif;">Administrator Sign In</h1>
+      <p class="text-muted small mb-0">Authorized chamber access only.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} py-2 small" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('admin.login', next=request.args.get('next')) }}" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.username.label(class="form-label fw-medium") }}
+        {{ form.username(class="form-control", autocomplete="username", required=True) }}
+        {% for error in form.username.errors %}
+          <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3">
+        {{ form.password.label(class="form-label fw-medium") }}
+        {{ form.password(class="form-control", autocomplete="current-password", required=True) }}
+        {% for error in form.password.errors %}
+          <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-check mb-4">
+        {{ form.remember(class="form-check-input") }}
+        {{ form.remember.label(class="form-check-label small") }}
+      </div>
+
+      <div class="d-grid mb-3">
+        {{ form.submit(class="btn btn-admin") }}
+      </div>
+    </form>
+
+    <div class="text-center">
+      <a href="{{ url_for('main.index') }}" class="small text-decoration-none">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Return to Public Website
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

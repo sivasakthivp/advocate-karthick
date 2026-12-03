@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Contact | {{ site_content.site_title if site_content else 'Advocate Chambers' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>Office &amp; Contact Information</h1>
+    <p>Official chamber address, working hours, and verified communication details.</p>
+  </div>
+</section>
+
+<section class="section-spacing">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="surface-card">
+          <span class="eyebrow-label">Chamber Address &amp; Communication</span>
+          <h2 class="h4 mb-3">{{ office.office_name if office else 'Advocate Chambers' }}</h2>
+
+          {% if office %}
+            <div class="d-grid gap-3">
+              <div class="d-flex gap-3 align-items-start">
+                <i class="bi bi-geo-alt fs-5 mt-1" style="color: var(--color-accent);" aria-hidden="true"></i>
+                <div>
+                  <h3 class="h6 mb-1">Office Address</h3>
+                  <p class="mb-0">{{ office.address }}</p>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3 align-items-start">
+                <i class="bi bi-telephone fs-5 mt-1" style="color: var(--color-accent);" aria-hidden="true"></i>
+                <div>
+                  <h3 class="h6 mb-1">Official Phone Number</h3>
+                  <p class="mb-0">{{ office.phone }}</p>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3 align-items-start">
+                <i class="bi bi-envelope fs-5 mt-1" style="color: var(--color-accent);" aria-hidden="true"></i>
+                <div>
+                  <h3 class="h6 mb-1">Official Email Address</h3>
+                  <p class="mb-0"><a href="mailto:{{ office.email }}">{{ office.email }}</a></p>
+                </div>
+              </div>
+
+              {% if office.working_hours %}
+                <div class="d-flex gap-3 align-items-start">
+                  <i class="bi bi-clock fs-5 mt-1" style="color: var(--color-accent);" aria-hidden="true"></i>
+                  <div>
+                    <h3 class="h6 mb-1">Office Working Hours</h3>
+                    <p class="mb-0">{{ office.working_hours }}</p>
+                  </div>
+                </div>
+              {% endif %}
+
+              {% if office.map_url %}
+                <div class="pt-2">
+                  <a href="{{ office.map_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-chambers">
+                    <i class="bi bi-map me-1" aria-hidden="true"></i> Open Location in Google Maps
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          {% else %}
+            <p class="mb-0">Official office details will be published shortly.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="surface-card-muted h-100">
+          <span class="eyebrow-label">Important Guidance</span>
+          <h2 class="h4 mb-3">Before Contacting the Chamber</h2>
+          <ul class="small d-grid gap-2 ps-3 mb-4">
+            <li>This website does not provide online legal advice or an automated consultation booking system.</li>
+            <li>Sending an email or contacting the office does not by itself establish an advocate-client relationship.</li>
+            <li>Please do not transmit confidential case records, personal identity documents, or privileged communications until an official engagement is confirmed.</li>
+          </ul>
+          <a href="{{ url_for('main.disclaimer') }}" class="btn btn-sm btn-outline-chambers">View Disclaimer</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

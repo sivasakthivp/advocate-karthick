@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Disclaimer | {{ site_content.site_title if site_content else 'Advocate Chambers' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>Disclaimer</h1>
+    <p>Bar Council of India professional-conduct compliance and terms of informational use.</p>
+  </div>
+</section>
+
+<section class="section-spacing">
+  <div class="container">
+    <div class="surface-card">
+      <span class="eyebrow-label">Regulatory &amp; Legal Notice</span>
+      <h2 class="h4 mb-3">Informational Website Disclaimer</h2>
+      <div class="legal-prose">
+        <p class="mb-0">{{ site_content.disclaimer_text if site_content else 'This website contains general factual information only and does not constitute legal advice or solicitation.' }}</p>
+      </div>
+      <hr class="my-4">
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('main.privacy') }}" class="btn btn-sm btn-outline-chambers">Read Privacy Policy</a>
+        <a href="{{ url_for('main.contact') }}" class="btn btn-sm btn-chambers">Chamber Contact Details</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

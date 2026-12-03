@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Areas | {{ site_content.site_title if site_content else 'Advocate Chambers' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>Practice Areas</h1>
+    <p>Informational overview of legal practice categories handled by the chamber.</p>
+  </div>
+</section>
+
+<section class="section-spacing">
+  <div class="container">
+    <div class="surface-card-muted mb-4">
+      <p class="mb-0 small">
+        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+        The categories listed below represent general areas of legal practice for informational clarity only and do not constitute an advertisement, guarantee, or claim of special expertise.
+      </p>
+    </div>
+
+    {% if practice_areas %}
+      <div class="row g-4">
+        {% for area in practice_areas %}
+          <div class="col-md-6 col-lg-4">
+            <article class="surface-card">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-briefcase fs-5" style="color: var(--color-accent);" aria-hidden="true"></i>
+                <h2 class="h5 mb-0">{{ area.title }}</h2>
+              </div>
+              <p class="mb-0 text-muted-legal small">{{ area.description }}</p>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="surface-card">
+        <p class="mb-0">No active practice areas are currently published.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

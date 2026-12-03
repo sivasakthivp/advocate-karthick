@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy | {{ site_content.site_title if site_content else 'Advocate Chambers' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>Privacy Policy</h1>
+    <p>Information handling, data retention, user rights, and security practices.</p>
+  </div>
+</section>
+
+<section class="section-spacing">
+  <div class="container">
+    <div class="surface-card">
+      <span class="eyebrow-label">Data Protection Notice</span>
+      <h2 class="h4 mb-3">Website Privacy Policy</h2>
+      <div class="legal-prose">
+        <p class="mb-0">{{ site_content.privacy_policy_text if site_content else 'This informational portal respects visitor privacy and collects minimal technical access logs solely for security and availability.' }}</p>
+      </div>
+      <hr class="my-4">
+      <a href="{{ url_for('main.contact') }}" class="btn btn-sm btn-outline-chambers">Contact Office</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
